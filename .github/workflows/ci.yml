@@ -54,6 +54,10 @@ jobs:
     permissions:
       contents: read
       checks: write
+      # On scheduled runs audit-check opens an issue for each new advisory;
+      # without this the nightly run fails with "Resource not accessible by
+      # integration" even when no vulnerability is found.
+      issues: write
     steps:
       - uses: actions/checkout@v4
       - uses: rustsec/audit-check@v2
@@ -129,6 +133,10 @@ jobs:
     permissions:
       contents: read
       checks: write
+      # On scheduled runs audit-check opens an issue for each new advisory;
+      # without this the nightly run fails with "Resource not accessible by
+      # integration" even when no vulnerability is found.
+      issues: write
     steps:
       - uses: actions/checkout@v4
       - uses: rustsec/audit-check@v2
