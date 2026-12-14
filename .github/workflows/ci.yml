@@ -202,11 +202,24 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          # Cached Gradle dependencies: fewer downloads from Maven Central,
+          # which answers nightly runs with 429 Too Many Requests at times.
+          cache: gradle
+          cache-dependency-path: |
+            bindings/android/**/*.gradle*
+            bindings/android/gradle/wrapper/gradle-wrapper.properties
       - run: cargo build --release --lib --locked
       # The runner's own variables are not in the `env` context, so the NDK
       # is passed in the shell.
       - run: ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" tools/build_android_libs.sh
-      - run: ./gradlew --no-daemon :seylock:testDebugUnitTest :seylock:assembleRelease :sample:assembleRelease
+      # Up to three attempts with a pause: a rate limit on Maven Central is
+      # not a failure of the library. A real test failure fails all three.
+      - run: |
+          for attempt in 1 2 3; do
+            ./gradlew --no-daemon :seylock:testDebugUnitTest :seylock:assembleRelease :sample:assembleRelease && exit 0
+            [ "$attempt" -lt 3 ] && { echo "Gradle attempt $attempt failed, retrying in $((attempt * 60)) s"; sleep $((attempt * 60)); }
+          done
+          exit 1
         working-directory: bindings/android
 
 
