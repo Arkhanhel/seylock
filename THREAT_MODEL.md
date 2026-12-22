@@ -46,10 +46,36 @@ the reason a request goes to the wrong place or to the wrong party.
   certificate check. Nothing stops a signer from publishing them; the signer
   is trusted anyway (see below), and should not.
 
-**Out of reach of this library:** hiding the TLS fingerprint, traffic shape or
-the fact that the application is in use. The library's aim is to make
-blocking cost more than one address or one DNS entry, not to make traffic
-invisible.
+**Can, and the library only slows down: enumerate the list.** A signed list
+is not secret. Anyone can install the application, read the list it carries
+or fetches, and block every mirror, address and proxy in it at once. The
+signature keeps the censor from changing the list, not from reading it.
+
+What helps today:
+- paths that are costly to block, such as names behind a large CDN, where a
+  block also hits unrelated sites;
+- `tor`, whose bridges can come from the Tor Project's own distribution
+  rather than from the list;
+- fast rotation: a newer list replaces blocked paths, and any channel can
+  carry it.
+
+What does not exist yet, and is on the roadmap:
+- giving different users different parts of the list;
+- handing out paths on request with a rate limit, as Tor's bridge
+  distribution does;
+- importing proxies that people share with each other out of band.
+
+An operator who puts every path into one list shipped with the application
+should expect the censor to block them all.
+
+**Out of reach of this library:**
+- hiding the TLS fingerprint, the traffic shape or the fact that the
+  application is in use;
+- networks that allow only approved destinations (allow-lists), which no
+  path in this library can pass.
+
+The library's aim is to make blocking cost more than one address or one DNS
+entry, not to make traffic invisible.
 
 ### Whoever hands out lists
 

@@ -112,6 +112,10 @@ the full lab runs on demand.
 
 ## Known limitations (accepted, documented)
 
+- **A signed list can be read by anyone**, including the censor, who can
+  then block every path in it. See THREAT_MODEL.md; enumeration resistance
+  is planned.
+
 - **The TLS fingerprint is rustls's own, and traffic shape is not
   disguised.** Proxyless techniques (ClientHello fragmentation, ECH) are
   planned, not present.
