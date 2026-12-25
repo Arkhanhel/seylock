@@ -1,20 +1,25 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 — 25 December 2026
 
-No change to the library's code since 0.2.0.
+New builds with current dependencies. The library's code has not changed since
+0.2.0.
 
 ### Security
 
-- `rustls-webpki` 0.103.16 and `webpki-roots` 1.0.11, for RUSTSEC-2026-0382
-  and RUSTSEC-2026-0381: older versions accept certificates issued through
-  distrusted emSign intermediates whose private keys are publicly known. **The
-  prebuilt XCFramework and Android libraries of 0.2.0 were built before the
-  fix**; build them from `main` until the next release.
+- `rustls-webpki` 0.103.17 and `webpki-roots` 1.0.12. The versions in 0.2.0
+  accept certificates issued through distrusted emSign intermediates whose
+  private keys are publicly known (RUSTSEC-2026-0381, RUSTSEC-2026-0382), so
+  someone on the network path could impersonate a server. **If you use the
+  prebuilt XCFramework or the Android library of 0.2.0, replace it.** Rust
+  applications get the fix with
+  `cargo update -p rustls-webpki -p webpki-roots`.
 - `serde_json` 1.0.157, for RUSTSEC-2026-0649, -0650 and -0659. None of them
   reaches SeyLock: the first two need the `raw_value` feature, which is not
   enabled, and the third needs a map with boolean keys, which it does not
   parse.
+- `serde` 1.0.230 and `pin-project-lite` 0.2.19, because the versions used
+  before were withdrawn from crates.io.
 
 ### Documentation
 

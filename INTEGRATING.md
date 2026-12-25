@@ -57,14 +57,14 @@ between runs:
 
 ### Android (Kotlin)
 
-Download `seylock-0.2.0.aar` from the
-[release](https://github.com/Arkhanhel/seylock/releases/tag/v0.2.0) into
+Download `seylock-0.2.1.aar` from the
+[release](https://github.com/Arkhanhel/seylock/releases/tag/v0.2.1) into
 `app/libs/` (Maven Central publication is planned):
 
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation(files("libs/seylock-0.2.0.aar"))
+    implementation(files("libs/seylock-0.2.1.aar"))
     implementation("net.java.dev.jna:jna:5.17.0@aar")
 }
 ```

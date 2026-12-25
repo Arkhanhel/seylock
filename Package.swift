@@ -11,8 +11,8 @@
 import PackageDescription
 import Foundation
 
-let releaseURL = "https://github.com/Arkhanhel/seylock/releases/download/v0.2.0/SeyLockFFI.xcframework.zip"
-let releaseChecksum = "61edea4c6867254503722ef4fa7a0cab72519bcf2755ac5712c8400084562dea"
+let releaseURL = "https://github.com/Arkhanhel/seylock/releases/download/v0.2.1/SeyLockFFI.xcframework.zip"
+let releaseChecksum = "5046201091131976c4aff9ec9add2b6922b0cb137055282de1d3a78605969201"
 
 let localFramework = "bindings/swift/SeyLockFFI.xcframework"
 let packageDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent()

@@ -148,16 +148,13 @@ here. State on 25 December 2026, for `main`:
 | RUSTSEC-2026-0542, `humantime`; RUSTSEC-2024-0436, `paste` | `seylock-tor` | Unmaintained, no known vulnerability. Both come through arti; `paste` runs only at build time. |
 | RUSTSEC-2025-0141, `bincode`; RUSTSEC-2026-0543, `chrono` | `tor/Cargo.lock` only | Unmaintained. Optional dependencies of other crates that no feature turns on, so they are never compiled. |
 
-**The prebuilt libraries of 0.2.0 are older than two certificate advisories.**
-They were built on 17 October 2026 with `rustls-webpki` 0.103.15 and
-`webpki-roots` 1.0.9. RUSTSEC-2026-0381 and RUSTSEC-2026-0382, published on 19
-and 20 October, mean that they accept certificates issued through distrusted
-emSign intermediates whose private keys are publicly known. `main` has had the
-fixed versions since 10 November; the next release will carry them. Until
-then, build the XCFramework and the Android libraries from `main`
-(`tools/build_xcframework.sh`, `tools/build_android_libs.sh`). Rust
-applications choose these versions in their own `Cargo.lock` and should run
-`cargo update -p rustls-webpki -p webpki-roots`.
+**Do not use the prebuilt libraries of 0.2.0.** They were built on 17 October
+2026 with `rustls-webpki` 0.103.15 and `webpki-roots` 1.0.9. RUSTSEC-2026-0381
+and RUSTSEC-2026-0382, published on 19 and 20 October, mean that they accept
+certificates issued through distrusted emSign intermediates whose private keys
+are publicly known. The libraries of 0.2.1 are built with the fixed versions.
+Rust applications choose these versions in their own `Cargo.lock` and should
+run `cargo update -p rustls-webpki -p webpki-roots`.
 
 ## Earlier review
 

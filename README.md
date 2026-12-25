@@ -55,15 +55,16 @@ an hour.
 
 ## Status
 
-Version 0.2.0 (October 2026). Published on
+Version 0.2.1 (December 2026). Published on
 [crates.io](https://crates.io/crates/seylock) (with
 [`seylock-tor`](https://crates.io/crates/seylock-tor)), as a Swift package
 and an Android library attached to the
-[release](https://github.com/Arkhanhel/seylock/releases/tag/v0.2.0).
+[release](https://github.com/Arkhanhel/seylock/releases/tag/v0.2.1).
 
 It is tested in CI on Linux, macOS and Windows, with the Swift package
 tests on macOS, the Android library tests on the JVM, and an iOS simulator
-build. The Android device tests run on an emulator before each release.
+build. The Android device tests ran on an emulator for 0.2.0;
+0.2.1 has the same code with newer dependencies.
 
 Secretly's store release for Android and iPhone (1.9.4, December 2026)
 includes SeyLock 0.2.0 and sends the app's requests to its two servers through
@@ -77,9 +78,9 @@ in [RACE_LAB.md](RACE_LAB.md) come from the lab. We know of no application
 outside Secretly that uses SeyLock. There has been no external audit yet;
 [AUDIT.md](AUDIT.md) is the guide for one.
 
-The prebuilt libraries of 0.2.0 are older than two certificate advisories of
-October 2026. Until the next release, build them from `main`; the details are
-in [AUDIT.md](AUDIT.md#open-dependency-advisories).
+If you use the prebuilt libraries of 0.2.0, move to 0.2.1: the older ones
+accept some certificates that are no longer trusted
+([CHANGELOG.md](CHANGELOG.md)).
 
 | Path | What it does | Status |
 |---|---|---|
@@ -187,7 +188,7 @@ as UniFFI's Kotlin bindings do). Until it is on Maven Central, take
 
 ```kotlin
 dependencies {
-    implementation(files("libs/seylock-0.2.0.aar"))
+    implementation(files("libs/seylock-0.2.1.aar"))
     implementation("net.java.dev.jna:jna:5.17.0@aar")
 }
 ```
