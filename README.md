@@ -63,12 +63,13 @@ and an Android library attached to the
 
 It is tested in CI on Linux, macOS and Windows, with the Swift package
 tests on macOS, the Android library tests on the JVM, and an iOS simulator
-build. The Android device tests ran on an emulator for 0.2.0;
-0.2.1 has the same code with newer dependencies.
+build. The Android device tests ran on an emulator for 0.2.0; 0.2.1 has the
+same code with newer dependencies.
 
 Secretly's store release for Android and iPhone (1.9.4, December 2026)
-includes SeyLock 0.2.0 and sends the app's requests to its two servers through
-it by default. That release uses a small part of the library:
+includes SeyLock 0.2.0, built with the fixed certificate checks of 0.2.1, and
+sends the app's requests to its two servers through it by default. That release
+uses a small part of the library:
 - two built-in paths, `direct` and `ip`, tried one at a time;
 - a proxy or SOCKS5 address, if the user adds one.
 
