@@ -68,6 +68,9 @@ What does not exist yet, and is on the roadmap:
 An operator who puts every path into one list shipped with the application
 should expect the censor to block them all.
 
+**Can, and the library does little about it today: react to how the client
+connects.** See "Filters that react to the client itself" below.
+
 **Out of reach of this library:**
 - hiding the TLS fingerprint, the traffic shape or the fact that the
   application is in use;
@@ -76,6 +79,52 @@ should expect the censor to block them all.
 
 The library's aim is to make blocking cost more than one address or one DNS
 entry, not to make traffic invisible.
+
+### Filters that react to the client itself
+
+A filter does not have to name an address. In June 2026 filters at Russian
+providers were reported to freeze TLS connections when three things coincide:
+- the server is in a network the filter treats as suspicious;
+- the ClientHello has a fingerprint the filter treats as suspicious;
+- more than three handshakes to the same server name, less than about
+  350–400 ms apart, were seen within 60 seconds.
+
+Current and further attempts are then frozen for 120 seconds: TCP still
+connects, and part of the TLS handshake may pass, but no more. This comes from
+[one published measurement](https://habr.com/ru/articles/1044396/) (in
+Russian) and [a later overview](https://riposte.levelflow.org/2026/07/deltachat/).
+We have not repeated the measurement, and filters change.
+
+Delta Chat, which also uses rustls, stopped working for users in Russia in the
+same days. Whether it was the target is not established. It changed the
+cryptographic provider behind its TLS in June, changed it back in July and
+changed it again in December. We conclude that no fingerprint stays good for
+long.
+
+What this means for the library as it is:
+- **It has one fingerprint**, that of rustls with the `ring` provider, on
+  every path. It is recognisable, and an application cannot change it without
+  a new build.
+- **`direct` and every `ip` path use the same server name.** One racing
+  request makes a handshake on each path it tries, 250 ms apart by default.
+  With `direct` and one `ip` path that is two handshakes to one name; with
+  `direct` and three `ip` paths it can be four.
+- **Requests sent at once add up, with racing or without.** Upstream
+  connections are not reused, so four simultaneous requests are four
+  handshakes to one name.
+- **A frozen handshake is not taken for a working path.** A path wins only
+  when its TLS handshake is complete; otherwise it times out (6 s for `direct`
+  and `ip`, 12 s for mirrors, CDN names and proxies) and other paths are
+  tried. A connection that freezes later is noticed only if
+  `response_timeout_ms` is set.
+
+Until the library handles this itself, an application can keep few requests in
+flight to one service and set a longer `delay_ms`
+([INTEGRATING.md](INTEGRATING.md)). On the roadmap:
+- a cap on parallel handshakes to one server name;
+- several TLS profiles for the outer connection to a volunteer proxy, changed
+  by a signed list instead of a new build;
+- this filter, as published, as a scenario in the network lab.
 
 ### Whoever hands out lists
 
@@ -185,7 +234,8 @@ libraries among them, are made without it.
   at most 8 attempts per request) and so is the response timeout (1 s to
   10 min). The limit is per request: concurrent requests each race, and
   upstream connections are not reused, so an application that sends many
-  requests at once opens as many connections as a browser would.
+  requests at once opens many connections. Some filters count them; see
+  "Filters that react to the client itself".
 
 ## Privacy of saved state
 

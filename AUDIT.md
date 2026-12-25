@@ -117,8 +117,12 @@ the full lab runs on demand.
   is planned.
 
 - **The TLS fingerprint is rustls's own, and traffic shape is not
-  disguised.** Proxyless techniques (ClientHello fragmentation, ECH) are
-  planned, not present.
+  disguised.** There is one fingerprint for every path. Proxyless techniques
+  (ClientHello fragmentation, ECH) are planned, not present.
+- **Handshakes to one server name are not counted or capped.** `direct` and
+  every `ip` path share a name, and simultaneous requests add up. Filters that
+  freeze connections after several quick handshakes were reported in June 2026;
+  see "Filters that react to the client itself" in THREAT_MODEL.md.
 - **A signed list may name `http` base URLs.** They exist for loopback
   testing and carry no certificate check. The signer is trusted and is told
   not to publish them.
@@ -129,6 +133,31 @@ the full lab runs on demand.
   (`RACE_LAB.md`); a delay derived from measured handshakes is planned.
 - **`response_timeout_ms` is off by default and skips bodies over 64 KiB**,
   so that long polling and large uploads keep working.
+
+## Open dependency advisories
+
+The dependency audit in CI fails on any vulnerability that is not listed
+here. State on 25 December 2026, for `main`:
+
+| Advisory | Where | Why it is open |
+|---|---|---|
+| RUSTSEC-2026-0620, `curve25519-dalek` 4.1.3 | both crates | Wrong results only in the AVX-512 backend, which 4.1 builds only with a nightly compiler. Releases use a stable one. With nightly, on a processor that has AVX-512 IFMA, the worst case is a valid list refused; `--cfg curve25519_dalek_backend="serial"` avoids it. The fix is in 5.1; `ed25519-dalek` 2.x needs 4.x. |
+| RUSTSEC-2023-0071, `rsa` | `seylock-tor` | A timing leak in private-key RSA. A Tor client performs none. |
+| RUSTSEC-2026-0387, `crypto-bigint` 0.5.5 | `seylock-tor` | Timing, reached only through ECDSA in arti's SSH key parser. Tor client keys are Ed25519 and X25519. |
+| RUSTSEC-2026-0459, bundled SQLite | `seylock-tor` | A local attack on arti's directory cache in the application's own data directory. The arti version used here (0.47) does not allow the fixed one. |
+| RUSTSEC-2026-0542, `humantime`; RUSTSEC-2024-0436, `paste` | `seylock-tor` | Unmaintained, no known vulnerability. Both come through arti; `paste` runs only at build time. |
+| RUSTSEC-2025-0141, `bincode`; RUSTSEC-2026-0543, `chrono` | `tor/Cargo.lock` only | Unmaintained. Optional dependencies of other crates that no feature turns on, so they are never compiled. |
+
+**The prebuilt libraries of 0.2.0 are older than two certificate advisories.**
+They were built on 17 October 2026 with `rustls-webpki` 0.103.15 and
+`webpki-roots` 1.0.9. RUSTSEC-2026-0381 and RUSTSEC-2026-0382, published on 19
+and 20 October, mean that they accept certificates issued through distrusted
+emSign intermediates whose private keys are publicly known. `main` has had the
+fixed versions since 10 November; the next release will carry them. Until
+then, build the XCFramework and the Android libraries from `main`
+(`tools/build_xcframework.sh`, `tools/build_android_libs.sh`). Rust
+applications choose these versions in their own `Cargo.lock` and should run
+`cargo update -p rustls-webpki -p webpki-roots`.
 
 ## Earlier review
 

@@ -59,7 +59,11 @@ The default is 250 ms between starts and at most 3 attempts at once.
   open network, a TLS handshake that takes longer than 250 ms lets the next
   attempt start, and each extra attempt is an extra connection to a server.
   An application that expects heavy blocking can raise the limit
-  (`"race": {"max_parallel": 5}`).
+  (`"race": {"max_parallel": 5}`). Where filters count quick handshakes to one
+  server name, as reported in Russia in June 2026, a higher limit can do harm
+  if the list has several `ip` paths, because they share the name of `direct`
+  ([THREAT_MODEL.md](THREAT_MODEL.md)). Neither lab here includes such a
+  filter.
 
 ## What is real and what is simulated
 
@@ -173,5 +177,7 @@ it shows what racing costs the server.
 
 ## Still to measure
 
+- A filter that freezes connections after several quick handshakes to one
+  server name, built from the published description.
 - Measurements on real censored networks, with the consent of the people
   running them.

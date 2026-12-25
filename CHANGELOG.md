@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased
+
+No change to the library's code since 0.2.0.
+
+### Security
+
+- `rustls-webpki` 0.103.16 and `webpki-roots` 1.0.11, for RUSTSEC-2026-0382
+  and RUSTSEC-2026-0381: older versions accept certificates issued through
+  distrusted emSign intermediates whose private keys are publicly known. **The
+  prebuilt XCFramework and Android libraries of 0.2.0 were built before the
+  fix**; build them from `main` until the next release.
+- `serde_json` 1.0.157, for RUSTSEC-2026-0649, -0650 and -0659. None of them
+  reaches SeyLock: the first two need the `raw_value` feature, which is not
+  enabled, and the third needs a map with boolean keys, which it does not
+  parse.
+
+### Documentation
+
+- THREAT_MODEL.md: that anyone can read a signed list, and filters that react
+  to the TLS fingerprint and to several quick handshakes in a row.
+- AUDIT.md: a guide for auditors, with the open dependency advisories.
+- CONTRIBUTING.md and a code of conduct.
+- RACE_LAB.md: results of the Linux lab.
+
 ## 0.2.0 — 17 October 2026
 
 0.2.0 rather than 0.1.2: public structs gained fields since 0.1.1, which

@@ -77,6 +77,10 @@ in [RACE_LAB.md](RACE_LAB.md) come from the lab. We know of no application
 outside Secretly that uses SeyLock. There has been no external audit yet;
 [AUDIT.md](AUDIT.md) is the guide for one.
 
+The prebuilt libraries of 0.2.0 are older than two certificate advisories of
+October 2026. Until the next release, build them from `main`; the details are
+in [AUDIT.md](AUDIT.md#open-dependency-advisories).
+
 | Path | What it does | Status |
 |---|---|---|
 | `direct` | Normal TLS connection to the server's own name | done |
@@ -96,7 +100,10 @@ outside Secretly that uses SeyLock. There has been no external audit yet;
 - **No domain fronting.** Major CDNs have closed it. The `cdn` path is an
   ordinary name that the CDN serves, not a hidden one.
 - **The TLS fingerprint is rustls's own.** It is not disguised as a
-  browser.
+  browser, and there is only one. Filters that react to a fingerprint, or to
+  several quick handshakes in a row, can stop it; what was reported in Russia
+  in June 2026 and what it means here is in
+  [THREAT_MODEL.md](THREAT_MODEL.md).
 - **It does not hide that you use the app** from someone holding the
   phone.
 - **A list is not secret.** A censor can read it from the app and block
@@ -240,6 +247,9 @@ shape as a Signal TLS proxy. A ready Docker Compose setup with two nginx
 containers and setup notes in English and Russian lives in the Secretly
 repository under `server/proxy/tlsproxy/`.
 
+It chooses the server by the name in the inner ClientHello. SeyLock sends
+that name; a client that sends none cannot use this kind of proxy.
+
 ## How it is checked
 
 | Check | What it shows |
@@ -281,7 +291,13 @@ described in [SECURITY.md](SECURITY.md).
 ## Roadmap
 
 - **Stream mode:** raw TCP and TLS through the same signed paths, for
-  protocols that are not HTTP (IMAP and SMTP, XMPP, messenger protocols).
+  protocols that are not HTTP (IMAP and SMTP, XMPP, messenger protocols):
+  - a local SOCKS5 entry point with a password, so that an application which
+    already accepts a SOCKS5 proxy needs no change;
+  - a volunteer proxy for clients that send no server name, forwarding only
+    to servers its operator lists.
+- **A cap on parallel handshakes to one server name**, for filters that count
+  them.
 - **Enumeration-resistant distribution:**
   - different parts of a list for different users;
   - paths handed out on request with a rate limit;
@@ -291,6 +307,8 @@ described in [SECURITY.md](SECURITY.md).
 - **Proxyless and less recognisable TLS:**
   - ClientHello fragmentation against filtering by server name;
   - Encrypted Client Hello where the CDN supports it;
+  - several TLS profiles for the outer connection to a volunteer proxy,
+    changed by a signed list instead of an application release;
   - a published JA4 fingerprint report.
 - **A racing delay derived from measured handshakes**, so slow networks stop
   paying for racing in extra connections ([RACE_LAB.md](RACE_LAB.md)).

@@ -139,6 +139,7 @@ Rust: the `seylock` crate (README, "Using it from Rust"). Everything else:
 | Freshness | Pass the `issued_at_ms` of the list you hold, so old lists are refused. |
 | The list over time | Keep the signed list you accepted and verify it at each start with `currentIssuedAtMs = 0`; use the held list's `issued_at_ms` only for lists that arrive later. |
 | Racing | Pass `"race": {}`. Without it paths are tried one at a time, as in 0.1. |
+| Filters that count handshakes | Some networks are reported to freeze an app after more than three handshakes to one server name less than about 400 ms apart ([THREAT_MODEL.md](THREAT_MODEL.md)). Every request opens a new connection, so do not send a burst of requests to one service at start, and list few `ip` paths. `"race": {"delay_ms": 500}` spaces the attempts of one request further apart. This follows from the published description; we have not tested it on such a network. |
 | Silent paths | Pass `"response_timeout_ms"` (for example 20000) unless you long-poll: without it, a path that accepts requests and never answers keeps the app waiting on it. |
 | Network id | Pass an opaque value, such as a salted hash of the Wi-Fi name, never the name itself, and call `setNetwork` when the network changes. |
 | Path memory | Persist `memory` from the status JSON and pass it back at the next start, so the path that worked is tried first. |

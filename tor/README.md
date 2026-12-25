@@ -143,7 +143,10 @@ timing attack on private-key RSA) through arti's `rsa` dependency. A Tor
 client makes no private-key RSA operations. arti tracks the switch it needs
 before it makes RSA signatures (relays, directory authorities) in
 [tpo/core/arti#2447](https://gitlab.torproject.org/tpo/core/arti/-/issues/2447).
-CI ignores that advisory, and only that one.
+CI also ignores three later advisories: RUSTSEC-2026-0387
+(`crypto-bigint`), RUSTSEC-2026-0459 (bundled SQLite) and RUSTSEC-2026-0620
+(`curve25519-dalek`). The reasons, and the unmaintained packages that come
+through arti, are in [AUDIT.md](https://github.com/Arkhanhel/seylock/blob/main/AUDIT.md).
 
 ## Privacy
 
