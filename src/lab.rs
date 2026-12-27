@@ -26,3 +26,15 @@ pub fn add_root(der: Vec<u8>) {
 pub(crate) fn roots() -> Vec<CertificateDer<'static>> {
     ROOTS.lock().unwrap_or_else(|e| e.into_inner()).clone()
 }
+
+static GATEWAY: Mutex<Option<std::net::SocketAddr>> = Mutex::new(None);
+
+/// Sends every outbound connection through a SOCKS5 gateway without a
+/// password: the lab's stand-in for a filtered network.
+pub fn set_gateway(addr: Option<std::net::SocketAddr>) {
+    *GATEWAY.lock().unwrap_or_else(|e| e.into_inner()) = addr;
+}
+
+pub(crate) fn gateway() -> Option<std::net::SocketAddr> {
+    *GATEWAY.lock().unwrap_or_else(|e| e.into_inner())
+}

@@ -49,14 +49,26 @@ webpki-roots = "1"
 # the lab trust its own certificate authority. Never enable it in an
 # application: a root added at run time can impersonate any server.
 lab-roots = []
+# An early prototype, not a stable interface: a local SOCKS5 entry for
+# applications whose protocol is not HTTP (src/stream.rs).
+stream-preview = []
 
 [dev-dependencies]
+tokio = { version = "1", features = ["io-std"] }
 rand = "0.9"
 rcgen = { version = "0.13", default-features = false, features = ["crypto", "ring"] }
 
 [[example]]
 name = "netem_lab"
 required-features = ["lab-roots"]
+
+[[example]]
+name = "deltachat_lab"
+required-features = ["lab-roots", "stream-preview"]
+
+[[test]]
+name = "stream"
+required-features = ["lab-roots", "stream-preview"]
 
 [[test]]
 name = "lab_tls"

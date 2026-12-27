@@ -248,6 +248,8 @@ jobs:
           components: clippy
       - run: cargo clippy --all-targets --features lab-roots --locked
       - run: cargo test --features lab-roots --test lab_tls --locked
+      - run: cargo clippy --all-targets --features lab-roots,stream-preview --locked
+      - run: cargo test --features lab-roots,stream-preview --test stream --locked
       - name: Kernel modules for netem and the iptables string match
         run: |
           sudo apt-get update -q

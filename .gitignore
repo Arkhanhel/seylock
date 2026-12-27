@@ -6,3 +6,6 @@
 /.swiftpm/
 # Built locally by tools/build_xcframework.sh; releases attach the zip.
 /bindings/swift/SeyLockFFI.xcframework/
+# The Delta Chat lab: profiles hold keys and passwords.
+/lab-profiles/
+/core/

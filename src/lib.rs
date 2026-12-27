@@ -17,6 +17,8 @@
 //! - [`proxy`]: a local reverse proxy on loopback. The client talks plain
 //!   HTTP to loopback; the proxy does the outbound TLS and picks the path;
 //! - [`runtime`]: a process-wide runtime that owns the running proxy;
+//! - `stream`, only with the `stream-preview` feature: an early prototype of
+//!   a local SOCKS5 entry for protocols that are not HTTP;
 //! - [`tor`]: the hook through which a separate crate supplies a Tor client
 //!   for the `tor` path;
 //! - [`ffi`]: a C ABI for non-Rust clients such as Dart/Flutter.
@@ -33,6 +35,8 @@ pub mod lab;
 pub mod paths;
 pub mod proxy;
 pub mod runtime;
+#[cfg(feature = "stream-preview")]
+pub mod stream;
 pub mod tor;
 
 // Compiles the Rust examples in README.md as doctests, so the README cannot

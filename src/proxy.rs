@@ -128,11 +128,11 @@ impl Race {
         max_parallel: 1,
     };
 
-    fn delay(self) -> Duration {
+    pub(crate) fn delay(self) -> Duration {
         Duration::from_millis(self.delay_ms.clamp(RACE_DELAY_MIN_MS, RACE_DELAY_MAX_MS))
     }
 
-    fn parallel(self) -> usize {
+    pub(crate) fn parallel(self) -> usize {
         self.max_parallel.clamp(1, RACE_PARALLEL_MAX)
     }
 }
@@ -214,7 +214,7 @@ impl Policy {
         }
     }
 
-    fn order(&self, now_ms: i64) -> Vec<usize> {
+    pub(crate) fn order(&self, now_ms: i64) -> Vec<usize> {
         let allowed = |k: PathKind| self.allowed(k);
         let mut order = self
             .memory
@@ -311,11 +311,11 @@ impl Shared {
 }
 
 /// Resolves when the proxy stops.
-async fn stopped(mut shutdown: watch::Receiver<()>) {
+pub(crate) async fn stopped(mut shutdown: watch::Receiver<()>) {
     while shutdown.changed().await.is_ok() {}
 }
 
-fn now_ms_system() -> i64 {
+pub(crate) fn now_ms_system() -> i64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_millis() as i64)
@@ -409,7 +409,7 @@ pub async fn start_with_clock(
     })
 }
 
-fn tls_connector() -> TlsConnector {
+pub(crate) fn tls_connector() -> TlsConnector {
     let mut roots = rustls::RootCertStore::empty();
     roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
     #[cfg(feature = "lab-roots")]
@@ -443,7 +443,7 @@ fn reply(status: StatusCode, text: &'static str) -> Response<OutBody> {
 /// Compares the presented token with ours in time that does not depend on
 /// where the first difference is, so another process on the device cannot
 /// guess the token byte by byte from response timing.
-fn token_eq(presented: &[u8], expected: &[u8]) -> bool {
+pub(crate) fn token_eq(presented: &[u8], expected: &[u8]) -> bool {
     if presented.len() != expected.len() {
         return false;
     }
@@ -604,7 +604,7 @@ async fn race_connect(
 }
 
 impl Policy {
-    fn note(&mut self, idx: usize, ok: bool, now_ms: i64) {
+    pub(crate) fn note(&mut self, idx: usize, ok: bool, now_ms: i64) {
         let network_id = self.network_id.clone();
         self.memory.report(&network_id, idx, ok, now_ms);
         if ok {
@@ -707,6 +707,23 @@ async fn connect(shared: &Shared, spec: &PathSpec, target: &Target) -> Result<Up
         .map_err(|_| "timeout".to_string())?
 }
 
+/// Every outbound TCP connection of the library starts here.
+pub(crate) async fn dial(host: &str, port: u16) -> std::io::Result<TcpStream> {
+    dial_addr(&format!("{}:{port}", bracket_v6(host))).await
+}
+
+async fn dial_addr(addr: &str) -> std::io::Result<TcpStream> {
+    // In the lab "the network" is a local gateway that applies a filter.
+    #[cfg(feature = "lab-roots")]
+    if let Some(gateway) = crate::lab::gateway() {
+        return tokio_socks::tcp::Socks5Stream::connect(gateway, addr)
+            .await
+            .map(tokio_socks::tcp::Socks5Stream::into_inner)
+            .map_err(std::io::Error::other);
+    }
+    TcpStream::connect(addr).await
+}
+
 async fn connect_inner(
     shared: &Shared,
     spec: &PathSpec,
@@ -715,15 +732,13 @@ async fn connect_inner(
     let io_err = |e: std::io::Error| e.to_string();
     match spec {
         PathSpec::Direct | PathSpec::Ip { .. } | PathSpec::Mirror { .. } | PathSpec::Cdn { .. } => {
-            let tcp = TcpStream::connect(target.addr()).await.map_err(io_err)?;
+            let tcp = dial_addr(&target.addr()).await.map_err(io_err)?;
             tcp.set_nodelay(true).ok();
             maybe_tls(shared, tcp, target).await
         }
         PathSpec::Proxy { host, port } => {
             // Outer TLS to the volunteer, inner TLS to the real name.
-            let tcp = TcpStream::connect((host.as_str(), *port))
-                .await
-                .map_err(io_err)?;
+            let tcp = dial(host, *port).await.map_err(io_err)?;
             tcp.set_nodelay(true).ok();
             let outer_name = ServerName::try_from(host.clone()).map_err(|e| e.to_string())?;
             let outer = shared.tls.connect(outer_name, tcp).await.map_err(io_err)?;
